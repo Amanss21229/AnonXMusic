@@ -22,10 +22,10 @@ class DummyLogger:
         pass
 
     def warning(self, msg):
-        pass
+        logger.warning("yt-dlp warning: %s", str(msg)[:500])
 
     def error(self, msg):
-        pass
+        logger.error("yt-dlp error: %s", str(msg)[:500])
 
 class YouTube:
     def __init__(self):
@@ -155,14 +155,26 @@ class YouTube:
             }
 
         def _download():
-            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                try:
+            try:
+                with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                     ydl.download([url])
-                except (yt_dlp.utils.DownloadError, yt_dlp.utils.ExtractorError):
-                    return None
-                except Exception as ex:
-                    logger.warning("Download failed: %s", ex)
-                    return None
-            return filename
-
-        return await asyncio.to_thread(_download)
+                    
+                if Path(filename).exists():
+                        return filename
+                        
+                logger.warning("yt-dlp finished but output file was not found.")
+                return None
+            
+            except (yt_dlp.utils.DownloadError, yt_dlp.utils.ExtractorError) as ex:
+                logger.error(
+                    "yt-dlp extraction/download failed (%s): %s",
+                    type(ex).__name__,
+                    str(ex)[:500],
+                )
+                return None
+            
+            except Exception as ex:
+                logger.exception("Unexpected downloader error: %s", type(ex).__name__)
+                return None
+                
+            return await asyncio.to_thread(_download)

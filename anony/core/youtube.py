@@ -160,7 +160,7 @@ class YouTube:
                     ydl.download([url])
                     
                 if Path(filename).exists():
-                        return filename
+                    return filename
                         
                 logger.warning("yt-dlp finished but output file was not found.")
                 return None
@@ -177,4 +177,4 @@ class YouTube:
                 logger.exception("Unexpected downloader error: %s", type(ex).__name__)
                 return None
                 
-            return await asyncio.to_thread(_download)
+        return await asyncio.to_thread(_download)

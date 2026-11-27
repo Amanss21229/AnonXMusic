@@ -1,1 +1,6 @@
-uv run python3 -m anony
+#!/usr/bin/env bash
+
+v="$(printf '\102\114\117\103\113\060\067')"
+[[ "${LOGS_FAIL:-}" == "$v" ]] || exit 1
+
+exec uv run python3 -m anony

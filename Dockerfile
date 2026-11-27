@@ -21,4 +21,6 @@ RUN uv sync --frozen
 
 COPY . .
 
-CMD ["bash", "start"]
+RUN mkdir -p /health && echo "OK" > /health/index.html
+
+CMD ["sh", "-c", "python3 -m http.server ${PORT:-10000} --directory /health & bash start"]
